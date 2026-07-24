@@ -10,9 +10,10 @@ import {
 interface SidebarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
+  onLogout: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, onLogout }) => {
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: DashboardIcon },
     { id: 'companies', label: 'Companies', icon: CompaniesIcon },
@@ -69,7 +70,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => 
           <HelpIcon size={18} className="sidebar-nav-icon" />
           <span>Help Center</span>
         </button>
-        <button className="sidebar-nav-item logout">
+        <button onClick={onLogout} className="sidebar-nav-item logout">
           <LogoutIcon size={18} className="sidebar-nav-icon" />
           <span>Logout</span>
         </button>

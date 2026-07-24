@@ -8,16 +8,33 @@ import { RecentEmployees } from './components/dashboard/RecentEmployees';
 import { ActionCards } from './components/dashboard/ActionCards';
 import { CompaniesDirectory } from './components/dashboard/CompaniesDirectory';
 import { OrganizationForm } from './components/dashboard/OrganizationForm';
+import { LoginScreen } from './components/auth/LoginScreen';
 import { DownloadIcon, PlusIcon } from './components/common/Icons';
 import './index.css';
 
 function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return localStorage.getItem('hrms_logged_in') === 'true';
+  });
   const [activeTab, setActiveTab] = useState('dashboard');
+
+  const handleLoginSuccess = () => {
+    setIsAuthenticated(true);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('hrms_logged_in');
+    setIsAuthenticated(false);
+  };
+
+  if (!isAuthenticated) {
+    return <LoginScreen onLoginSuccess={handleLoginSuccess} />;
+  }
 
   return (
     <div className="app-container">
       {/* Sidebar on the left */}
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} onLogout={handleLogout} />
 
       {/* Main content on the right */}
       <main className="main-content">
