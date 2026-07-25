@@ -11,113 +11,87 @@ import {
   MoreVerticalIcon,
   BuildingIcon
 } from '../common/Icons';
-
-interface CompanyClient {
-  id: string;
-  name: string;
-  industry: string;
-  employeeCount: number;
-  licenseTier: 'Enterprise' | 'Pro' | 'Starter';
-  status: 'Active' | 'Onboarding' | 'Suspended';
-  contactEmail: string;
-  onboardedDate: string;
-  icon: React.ReactNode;
-  iconColor: string;
-  iconBg: string;
-}
+import {
+  useCompaniesQuery,
+  useCreateCompanyMutation,
+  useDeleteCompanyMutation
+} from '../../api/hook/useCompaniesDirectory';
+import type { CompanyClient, CreateCompanyInput } from '../../api/hook/useCompaniesDirectory';
 
 export const CompaniesDirectory: React.FC = () => {
-  const initialCompanies: CompanyClient[] = [
-    {
-      id: '1',
-      name: 'Nexus Tech Systems',
-      industry: 'Technology',
-      employeeCount: 1250,
-      licenseTier: 'Enterprise',
-      status: 'Active',
-      contactEmail: 'admin@nexus.co',
-      onboardedDate: 'Oct 24, 2023',
-      icon: <LightningIcon size={20} />,
-      iconColor: '#4f46e5',
-      iconBg: '#ede9fe'
-    },
-    {
-      id: '2',
-      name: 'Vanguard Security',
-      industry: 'Defense & Security',
-      employeeCount: 850,
-      licenseTier: 'Enterprise',
-      status: 'Active',
-      contactEmail: 'security@vanguard.org',
-      onboardedDate: 'Oct 26, 2023',
-      icon: <ShieldIcon size={20} />,
-      iconColor: '#0f766e',
-      iconBg: '#ccfbf1'
-    },
-    {
-      id: '3',
-      name: 'Quantum Solutions',
-      industry: 'Consulting & Design',
-      employeeCount: 420,
-      licenseTier: 'Pro',
-      status: 'Active',
-      contactEmail: 'contact@quantum.io',
-      onboardedDate: 'Oct 28, 2023',
-      icon: <AtomIcon size={20} />,
-      iconColor: '#2563eb',
-      iconBg: '#dbeafe'
-    },
-    {
-      id: '4',
-      name: 'Global Logistics Inc.',
-      industry: 'Supply Chain',
-      employeeCount: 12400,
-      licenseTier: 'Enterprise',
-      status: 'Onboarding',
-      contactEmail: 'ops@global-logistics.com',
-      onboardedDate: 'Jul 14, 2026',
-      icon: <BriefcaseIcon size={20} />,
-      iconColor: '#059669',
-      iconBg: '#d1fae5'
-    },
-    {
-      id: '5',
-      name: 'Apex Finance Group',
-      industry: 'Investment Banking',
-      employeeCount: 2100,
-      licenseTier: 'Pro',
-      status: 'Suspended',
-      contactEmail: 'compliance@apexfinance.com',
-      onboardedDate: 'Jan 15, 2024',
-      icon: <PayrollIcon size={20} />,
-      iconColor: '#dc2626',
-      iconBg: '#fee2e2'
-    },
-    {
-      id: '6',
-      name: 'Aether Healthcare',
-      industry: 'Biotech & Health',
-      employeeCount: 640,
-      licenseTier: 'Starter',
-      status: 'Active',
-      contactEmail: 'platform@aetherhc.org',
-      onboardedDate: 'Mar 10, 2025',
-      icon: <LeafIcon size={20} />,
-      iconColor: '#d97706',
-      iconBg: '#fef3c7'
-    }
-  ];
-
-  const [companies, setCompanies] = useState<CompanyClient[]>(initialCompanies);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('All');
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
 
-  const filteredCompanies = companies.filter((c) => {
-    const matchesSearch = c.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          c.industry.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesFilter = filterStatus === 'All' || c.status === filterStatus;
-    return matchesSearch && matchesFilter;
+  // Form State
+  const [formData, setFormData] = useState<CreateCompanyInput>({
+    name: '',
+    industry: '',
+    employeeCount: 0,
+    licenseTier: 'Starter',
+    status: 'Active',
+    contactEmail: ''
   });
+
+  const queryParams = {
+    search: searchTerm || undefined,
+    status: filterStatus !== 'All' ? filterStatus : undefined
+  };
+
+  const { data: companies = [], isLoading, isError, error } = useCompaniesQuery(queryParams);
+  const createMutation = useCreateCompanyMutation();
+  const deleteMutation = useDeleteCompanyMutation();
+
+  const handleCreateCompany = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await createMutation.mutateAsync(formData);
+      setIsAddModalOpen(false);
+      setFormData({
+        name: '',
+        industry: '',
+        employeeCount: 0,
+        licenseTier: 'Starter',
+        status: 'Active',
+        contactEmail: ''
+      });
+    } catch (err) {
+      console.error('Failed to create client company:', err);
+    }
+  };
+
+  const handleDeleteCompany = async (id: string) => {
+    if (window.confirm('Are you sure you want to delete this client company?')) {
+      try {
+        await deleteMutation.mutateAsync(id);
+        setActiveMenuId(null);
+      } catch (err) {
+        console.error('Failed to delete company:', err);
+      }
+    }
+  };
+
+  const getIconForCompany = (name: string, iconName?: string) => {
+    switch (iconName?.toLowerCase()) {
+      case 'shield':
+        return <ShieldIcon size={20} />;
+      case 'atom':
+        return <AtomIcon size={20} />;
+      case 'briefcase':
+        return <BriefcaseIcon size={20} />;
+      case 'payroll':
+        return <PayrollIcon size={20} />;
+      case 'leaf':
+        return <LeafIcon size={20} />;
+      case 'building':
+      case 'buildingicon':
+        return <BuildingIcon size={20} />;
+      case 'lightning':
+      default:
+        return <LightningIcon size={20} />;
+    }
+  };
 
   return (
     <div className="directory-container">
@@ -128,7 +102,7 @@ export const CompaniesDirectory: React.FC = () => {
             Directory of organizations actively utilizing your HRMS Core software license.
           </p>
         </div>
-        <button className="btn btn-primary">
+        <button className="btn btn-primary" onClick={() => setIsAddModalOpen(true)}>
           <PlusIcon size={16} />
           <span>Add Client Company</span>
         </button>
@@ -162,67 +136,259 @@ export const CompaniesDirectory: React.FC = () => {
         </div>
       </div>
 
-      <div className="companies-grid">
-        {filteredCompanies.map((company) => (
-          <div key={company.id} className="company-client-card">
-            <div className="client-card-header">
-              <div
-                className="client-logo-wrapper"
-                style={{ backgroundColor: company.iconBg, color: company.iconColor }}
-              >
-                {company.icon}
+      {isLoading ? (
+        <div className="no-clients-state" style={{ padding: '60px 0' }}>
+          <BuildingIcon size={48} className="text-gray-400" />
+          <h3>Loading Client Directory...</h3>
+          <p>Fetching active organizations from the platform repository.</p>
+        </div>
+      ) : isError ? (
+        <div className="no-clients-state" style={{ padding: '60px 0' }}>
+          <BuildingIcon size={48} className="text-gray-400" />
+          <h3>Failed to Load Companies</h3>
+          <p>{(error as Error)?.message || 'An error occurred while fetching companies.'}</p>
+        </div>
+      ) : (
+        <div className="companies-grid">
+          {Array.isArray(companies) && companies.map((company: CompanyClient) => (
+            <div key={company.id} className="company-client-card" style={{ position: 'relative' }}>
+              <div className="client-card-header">
+                <div
+                  className="client-logo-wrapper"
+                  style={{
+                    backgroundColor: company.iconBg || '#ede9fe',
+                    color: company.iconColor || '#4f46e5'
+                  }}
+                >
+                  {getIconForCompany(company.name, company.iconName)}
+                </div>
+                <div style={{ position: 'relative' }}>
+                  <button
+                    className="client-menu-btn"
+                    onClick={() =>
+                      setActiveMenuId(activeMenuId === company.id ? null : company.id)
+                    }
+                  >
+                    <MoreVerticalIcon size={18} />
+                  </button>
+
+                  {activeMenuId === company.id && (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        right: 0,
+                        top: '100%',
+                        backgroundColor: '#ffffff',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                        borderRadius: '6px',
+                        padding: '6px 0',
+                        zIndex: 10,
+                        minWidth: '120px'
+                      }}
+                    >
+                      <button
+                        style={{
+                          width: '100%',
+                          textAlign: 'left',
+                          padding: '8px 12px',
+                          border: 'none',
+                          background: 'none',
+                          color: '#dc2626',
+                          cursor: 'pointer',
+                          fontSize: '13px'
+                        }}
+                        onClick={() => handleDeleteCompany(company.id)}
+                      >
+                        Delete Company
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
-              <button className="client-menu-btn">
-                <MoreVerticalIcon size={18} />
-              </button>
-            </div>
 
-            <div className="client-card-body">
-              <h3 className="client-name">{company.name}</h3>
-              <span className="client-industry">{company.industry}</span>
+              <div className="client-card-body">
+                <h3 className="client-name">{company.name}</h3>
+                <span className="client-industry">{company.industry}</span>
 
-              <div className="client-details-list">
-                <div className="client-detail-item">
-                  <span className="detail-label">Active Users:</span>
-                  <span className="detail-value">{company.employeeCount.toLocaleString()}</span>
-                </div>
-                <div className="client-detail-item">
-                  <span className="detail-label">License:</span>
-                  <span className={`license-tier-badge ${company.licenseTier.toLowerCase()}`}>
-                    {company.licenseTier}
-                  </span>
-                </div>
-                <div className="client-detail-item">
-                  <span className="detail-label">Onboarded:</span>
-                  <span className="detail-value">{company.onboardedDate}</span>
-                </div>
-                <div className="client-detail-item">
-                  <span className="detail-label">Contact:</span>
-                  <span className="detail-value email" title={company.contactEmail}>
-                    {company.contactEmail}
-                  </span>
+                <div className="client-details-list">
+                  <div className="client-detail-item">
+                    <span className="detail-label">Active Users:</span>
+                    <span className="detail-value">{company.employeeCount?.toLocaleString() ?? 0}</span>
+                  </div>
+                  <div className="client-detail-item">
+                    <span className="detail-label">License:</span>
+                    <span className={`license-tier-badge ${(company.licenseTier || 'Starter').toLowerCase()}`}>
+                      {company.licenseTier}
+                    </span>
+                  </div>
+                  <div className="client-detail-item">
+                    <span className="detail-label">Onboarded:</span>
+                    <span className="detail-value">
+                      {company.onboardedDate
+                        ? new Date(company.onboardedDate).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric'
+                          })
+                        : 'N/A'}
+                    </span>
+                  </div>
+                  <div className="client-detail-item">
+                    <span className="detail-label">Contact:</span>
+                    <span className="detail-value email" title={company.contactEmail}>
+                      {company.contactEmail}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="client-card-footer">
-              <span className={`status-badge ${company.status.toLowerCase()}`}>
-                <span className="status-dot" />
-                <span>{company.status.toUpperCase()}</span>
-              </span>
-              <button className="client-action-btn">Configure</button>
+              <div className="client-card-footer">
+                <span className={`status-badge ${(company.status || 'Active').toLowerCase()}`}>
+                  <span className="status-dot" />
+                  <span>{(company.status || 'Active').toUpperCase()}</span>
+                </span>
+                <button className="client-action-btn">Configure</button>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
 
-        {filteredCompanies.length === 0 && (
-          <div className="no-clients-state">
-            <BuildingIcon size={48} className="text-gray-400" />
-            <h3>No Client Companies Found</h3>
-            <p>No organizations matching your search filters are currently onboarded.</p>
+          {companies.length === 0 && (
+            <div className="no-clients-state">
+              <BuildingIcon size={48} className="text-gray-400" />
+              <h3>No Client Companies Found</h3>
+              <p>No organizations matching your search filters are currently onboarded.</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Add Client Company Modal */}
+      {isAddModalOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 100
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '8px',
+              width: '100%',
+              maxWidth: '480px',
+              padding: '24px',
+              boxShadow: '0 10px 25px rgba(0,0,0,0.2)'
+            }}
+          >
+            <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>
+              Add New Client Company
+            </h2>
+            <form onSubmit={handleCreateCompany}>
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>
+                  Company Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  className="search-input"
+                  style={{ width: '100%' }}
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                />
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>
+                  Industry / Sector *
+                </label>
+                <input
+                  type="text"
+                  required
+                  className="search-input"
+                  style={{ width: '100%' }}
+                  value={formData.industry}
+                  onChange={(e) => setFormData({ ...formData, industry: e.target.value })}
+                />
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>
+                  Contact Email *
+                </label>
+                <input
+                  type="email"
+                  required
+                  className="search-input"
+                  style={{ width: '100%' }}
+                  value={formData.contactEmail}
+                  onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: '12px', marginBottom: '12px' }}>
+                <div style={{ flex: 1 }}>
+                  <label style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>
+                    Active Users
+                  </label>
+                  <input
+                    type="number"
+                    className="search-input"
+                    style={{ width: '100%' }}
+                    value={formData.employeeCount}
+                    onChange={(e) =>
+                      setFormData({ ...formData, employeeCount: parseInt(e.target.value) || 0 })
+                    }
+                  />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <label style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>
+                    License Tier
+                  </label>
+                  <select
+                    className="status-select"
+                    style={{ width: '100%' }}
+                    value={formData.licenseTier}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        licenseTier: e.target.value as CreateCompanyInput['licenseTier']
+                      })
+                    }
+                  >
+                    <option value="Starter">Starter</option>
+                    <option value="Pro">Pro</option>
+                    <option value="Enterprise">Enterprise</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '20px' }}>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setIsAddModalOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={createMutation.isPending}
+                >
+                  {createMutation.isPending ? 'Saving...' : 'Add Company'}
+                </button>
+              </div>
+            </form>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };
+
