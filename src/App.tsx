@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { Sidebar } from './components/layout/Sidebar';
-import { Header } from './components/layout/Header';
-import { StatsSection } from './components/dashboard/StatsCard';
-import { RevenueChart } from './components/dashboard/RevenueChart';
-import { RecentActivity } from './components/dashboard/RecentActivity';
-import { RecentEmployees } from './components/dashboard/RecentEmployees';
+import { LoginScreen } from './components/auth/LoginScreen';
+import { DownloadIcon, PlusIcon } from './components/common/Icons';
 import { ActionCards } from './components/dashboard/ActionCards';
 import { CompaniesDirectory } from './components/dashboard/CompaniesDirectory';
 import { OrganizationForm } from './components/dashboard/OrganizationForm';
-import { LoginScreen } from './components/auth/LoginScreen';
-import { DownloadIcon, PlusIcon } from './components/common/Icons';
+import { RecentActivity } from './components/dashboard/RecentActivity';
+import { RecentEmployees } from './components/dashboard/RecentEmployees';
+import { RevenueChart } from './components/dashboard/RevenueChart';
+import { StatsSection } from './components/dashboard/StatsCard';
+import { Header } from './components/layout/Header';
+import { Sidebar } from './components/layout/Sidebar';
 import './index.css';
 
 function App() {

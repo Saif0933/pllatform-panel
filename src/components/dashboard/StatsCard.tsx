@@ -7,6 +7,7 @@ import {
   ArrowUpRightIcon,
   StableIcon
 } from '../common/Icons';
+import { useCompaniesQuery } from '../../api/hook/useCompaniesDirectory';
 
 interface StatItemProps {
   icon: React.ReactNode;
@@ -55,12 +56,19 @@ const StatCard: React.FC<StatItemProps> = ({
 };
 
 export const StatsSection: React.FC = () => {
+  const { data: companies = [] } = useCompaniesQuery();
+
+  const totalCompaniesCount = companies.length;
+  const totalEmployeesCount = companies.reduce((sum, c) => sum + (c.employeeCount || 0), 0);
+  const activeCompaniesCount = companies.filter((c) => c.status === 'Active').length;
+  const onboardingCompaniesCount = companies.filter((c) => c.status === 'Onboarding').length;
+
   return (
     <div className="stats-grid">
       <StatCard
         title="Total Companies"
-        value="120"
-        trendText="+4.2%"
+        value={totalCompaniesCount.toLocaleString()}
+        trendText={`${activeCompaniesCount} Active`}
         trendType="positive"
         trendIcon={<ArrowUpRightIcon size={12} />}
         icon={<BuildingIcon size={22} className="text-gray-600" />}
@@ -76,9 +84,9 @@ export const StatsSection: React.FC = () => {
         }
       />
       <StatCard
-        title="Total Employees"
-        value="4.5k"
-        trendText="+12%"
+        title="Total Platform Users"
+        value={totalEmployeesCount > 1000 ? `${(totalEmployeesCount / 1000).toFixed(1)}k` : totalEmployeesCount.toLocaleString()}
+        trendText="Enrolled"
         trendType="positive"
         trendIcon={<ArrowUpRightIcon size={12} />}
         icon={<EmployeesIcon size={22} className="text-violet-600" />}
@@ -93,9 +101,9 @@ export const StatsSection: React.FC = () => {
         isActive={true}
       />
       <StatCard
-        title="Today's Attendance"
-        value="92%"
-        trendText="stable"
+        title="Active Organizations"
+        value={activeCompaniesCount.toString()}
+        trendText="Operational"
         trendType="neutral"
         trendIcon={<StableIcon size={12} />}
         icon={<AttendanceIcon size={22} className="text-orange-500" />}
@@ -106,9 +114,9 @@ export const StatsSection: React.FC = () => {
         }
       />
       <StatCard
-        title="Pending Leaves"
-        value="15"
-        trendText="Urgent"
+        title="Onboarding Clients"
+        value={onboardingCompaniesCount.toString()}
+        trendText="Pending Setup"
         trendType="urgent"
         trendIcon={
           <span style={{ display: 'inline-block', width: '4px', height: '4px', borderRadius: '50%', backgroundColor: 'currentColor', marginRight: '2px' }} />

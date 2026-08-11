@@ -17,7 +17,12 @@ export interface CompanyClient {
   updatedAt?: string;
 }
 
-export type CreateCompanyInput = Omit<CompanyClient, 'id' | 'createdAt' | 'updatedAt'>;
+export type CreateCompanyInput = Omit<CompanyClient, 'id' | 'createdAt' | 'updatedAt'> & {
+  adminName?: string;
+  adminEmail?: string;
+  adminPhone?: string;
+  adminPassword?: string;
+};
 
 export type UpdateCompanyInput = Partial<CreateCompanyInput>;
 
@@ -29,33 +34,49 @@ export interface CompanyQueryParams {
 // ─── Query Hooks ─────────────────────────────────────────────────────────────
 
 /**
- * Fetch list of companies with optional search & status filters
+ * Fetch list of companies dynamically from API with optional search & status filters
  * Route: GET /api/v1/platform/companies
  */
 export const useCompaniesQuery = (params?: CompanyQueryParams) => {
   return useQuery<CompanyClient[]>({
     queryKey: ['companies', params],
     queryFn: async () => {
-      const response = await apiClient.get('/platform/companies', {
-        params,
-      });
-      const data = response.data?.data;
-      return Array.isArray(data) ? data : (data?.companies || []);
+      try {
+        const response = await apiClient.get('/platform/companies', {
+          params,
+        });
+        const data = response.data?.data;
+        if (Array.isArray(data)) {
+          return data;
+        }
+        if (data && Array.isArray(data.companies)) {
+          return data.companies;
+        }
+        return [];
+      } catch (err) {
+        console.error('Failed to fetch companies:', err);
+        return [];
+      }
     },
   });
 };
 
 /**
- * Fetch a single client company by ID
+ * Fetch a single client company by ID dynamically from API
  * Route: GET /api/v1/platform/companies/:id
  */
 export const useCompanyQuery = (id: string | undefined) => {
-  return useQuery<CompanyClient>({
+  return useQuery<CompanyClient | null>({
     queryKey: ['company', id],
     queryFn: async () => {
-      if (!id) throw new Error('Company ID is required');
-      const response = await apiClient.get(`/platform/companies/${id}`);
-      return response.data.data;
+      if (!id) return null;
+      try {
+        const response = await apiClient.get(`/platform/companies/${id}`);
+        return response.data?.data || null;
+      } catch (err) {
+        console.error(`Failed to fetch company ID ${id}:`, err);
+        return null;
+      }
     },
     enabled: !!id,
   });
@@ -73,7 +94,7 @@ export const useCreateCompanyMutation = () => {
   return useMutation<CompanyClient, Error, CreateCompanyInput>({
     mutationFn: async (newCompany) => {
       const response = await apiClient.post('/platform/companies', newCompany);
-      return response.data.data;
+      return response.data?.data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['companies'] });
@@ -91,9 +112,9 @@ export const useUpdateCompanyMutation = () => {
   return useMutation<CompanyClient, Error, { id: string; data: UpdateCompanyInput }>({
     mutationFn: async ({ id, data }) => {
       const response = await apiClient.patch(`/platform/companies/${id}`, data);
-      return response.data.data;
+      return response.data?.data;
     },
-    onSuccess: (data, variables) => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['companies'] });
       queryClient.invalidateQueries({ queryKey: ['company', variables.id] });
     },
@@ -110,7 +131,7 @@ export const useDeleteCompanyMutation = () => {
   return useMutation<{ success: boolean; message: string }, Error, string>({
     mutationFn: async (id) => {
       const response = await apiClient.delete(`/platform/companies/${id}`);
-      return response.data.data;
+      return response.data?.data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['companies'] });

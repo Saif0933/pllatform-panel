@@ -4,72 +4,33 @@ import {
   FilterIcon,
   SearchIcon,
   LightningIcon,
-  ShieldIcon,
-  AtomIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
+  BuildingIcon,
   PlusIcon
 } from '../common/Icons';
-
-interface Employee {
-  id: string;
-  name: string;
-  email: string;
-  avatar: string;
-  employeeId: string;
-  designation: string;
-  companyName: string;
-  companyIcon: React.ReactNode;
-  joinedDate: string;
-  status: 'ACTIVE' | 'ONBOARDING';
-}
+import { useCompaniesQuery } from '../../api/hook/useCompaniesDirectory';
 
 export const RecentEmployees: React.FC = () => {
-  const employees: Employee[] = [
-    {
-      id: '1',
-      name: 'Marcus Holloway',
-      email: 'm.holloway@nexus.co',
-      avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&h=120&fit=crop&crop=face&q=80',
-      employeeId: '#HR-9082',
-      designation: 'Senior Cloud Architect',
-      companyName: 'Nexus Tech Systems',
-      companyIcon: <LightningIcon size={16} />,
-      joinedDate: 'Oct 24, 2023',
-      status: 'ACTIVE'
-    },
-    {
-      id: '2',
-      name: 'Elara Vance',
-      email: 'e.vance@vanguard.org',
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120&h=120&fit=crop&crop=face&q=80',
-      employeeId: '#HR-9085',
-      designation: 'Strategic Lead',
-      companyName: 'Vanguard Security',
-      companyIcon: <ShieldIcon size={16} />,
-      joinedDate: 'Oct 26, 2023',
-      status: 'ONBOARDING'
-    },
-    {
-      id: '3',
-      name: 'Julian Thorne',
-      email: 'j.thorne@quantum.io',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&h=120&fit=crop&crop=face&q=80',
-      employeeId: '#HR-9088',
-      designation: 'UX Designer',
-      companyName: 'Quantum Solutions',
-      companyIcon: <AtomIcon size={16} />,
-      joinedDate: 'Oct 28, 2023',
-      status: 'ACTIVE'
-    }
-  ];
+  const { data: companies = [] } = useCompaniesQuery();
+
+  // Dynamically map platform company client contacts into recent onboarding records
+  const items = companies.map((comp) => ({
+    id: comp.id,
+    name: comp.contactEmail ? comp.contactEmail.split('@')[0].replace('.', ' ') : comp.name,
+    email: comp.contactEmail || 'admin@company.com',
+    avatar: comp.iconBg || '#ede9fe',
+    employeeId: `#${comp.id.slice(0, 8).toUpperCase()}`,
+    designation: `${comp.licenseTier} License Contact`,
+    companyName: comp.name,
+    joinedDate: comp.onboardedDate || 'N/A',
+    status: comp.status.toUpperCase() as 'ACTIVE' | 'ONBOARDING' | 'SUSPENDED'
+  }));
 
   return (
     <div className="employees-card">
       <div className="employees-header">
         <div className="employees-title-container">
-          <h3 className="employees-title">Recent Employees</h3>
-          <p className="employees-subtitle">A bird's eye view of the latest 5 onboardings.</p>
+          <h3 className="employees-title">Recent Client Contacts</h3>
+          <p className="employees-subtitle">Overview of onboarded client accounts and administrators.</p>
         </div>
         <div className="employees-filters">
           <button className="filter-btn">
@@ -87,76 +48,84 @@ export const RecentEmployees: React.FC = () => {
       </div>
 
       <div className="table-container-outer">
-        <table className="employees-table">
-          <thead>
-            <tr>
-              <th>EMPLOYEE NAME</th>
-              <th>ID & DESIGNATION</th>
-              <th>COMPANY</th>
-              <th>JOINED DATE</th>
-              <th>STATUS</th>
-              <th className="text-right">ACTIONS</th>
-            </tr>
-          </thead>
-          <tbody>
-            {employees.map((emp) => (
-              <tr key={emp.id}>
-                <td>
-                  <div className="emp-profile-cell">
-                    <img src={emp.avatar} alt={emp.name} className="emp-avatar" />
-                    <div className="emp-info">
-                      <span className="emp-name">{emp.name}</span>
-                      <span className="emp-email">{emp.email}</span>
-                    </div>
-                  </div>
-                </td>
-                <td>
-                  <div className="emp-designation-cell">
-                    <span className="emp-id">{emp.employeeId}</span>
-                    <span className="emp-designation">{emp.designation}</span>
-                  </div>
-                </td>
-                <td>
-                  <div className="emp-company-cell">
-                    <span className="company-icon-wrapper">{emp.companyIcon}</span>
-                    <span className="company-name">{emp.companyName}</span>
-                  </div>
-                </td>
-                <td>
-                  <span className="emp-joined-date">{emp.joinedDate}</span>
-                </td>
-                <td>
-                  <span className={`status-badge ${emp.status.toLowerCase()}`}>
-                    <span className="status-dot" />
-                    <span>{emp.status}</span>
-                  </span>
-                </td>
-                <td className="text-right">
-                  <button className="actions-btn">
-                    <MoreVerticalIcon size={18} />
-                  </button>
-                </td>
+        {items.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '48px 0', color: '#6b7280' }}>
+            <BuildingIcon size={40} style={{ margin: '0 auto 12px', color: '#9ca3af' }} />
+            <h4 style={{ fontSize: '15px', fontWeight: 600, color: '#374151' }}>No Client Contacts Found</h4>
+            <p style={{ fontSize: '13px', marginTop: '4px' }}>No company contacts are currently registered on the platform.</p>
+          </div>
+        ) : (
+          <table className="employees-table">
+            <thead>
+              <tr>
+                <th>CLIENT CONTACT</th>
+                <th>ID & TIER</th>
+                <th>COMPANY</th>
+                <th>ONBOARDED DATE</th>
+                <th>STATUS</th>
+                <th className="text-right">ACTIONS</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-
-        {/* Floating Action Button (FAB) positioned overlapping the right side */}
-        <button className="table-fab">
-          <PlusIcon size={22} />
-        </button>
+            </thead>
+            <tbody>
+              {items.map((emp) => (
+                <tr key={emp.id}>
+                  <td>
+                    <div className="emp-profile-cell">
+                      <div
+                        className="emp-avatar"
+                        style={{
+                          backgroundColor: emp.avatar,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontWeight: 600,
+                          color: '#4f46e5',
+                          textTransform: 'uppercase'
+                        }}
+                      >
+                        {emp.name.charAt(0)}
+                      </div>
+                      <div className="emp-info">
+                        <span className="emp-name" style={{ textTransform: 'capitalize' }}>{emp.name}</span>
+                        <span className="emp-email">{emp.email}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div className="emp-designation-cell">
+                      <span className="emp-id">{emp.employeeId}</span>
+                      <span className="emp-designation">{emp.designation}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div className="emp-company-cell">
+                      <span className="company-icon-wrapper"><LightningIcon size={16} /></span>
+                      <span className="company-name">{emp.companyName}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span className="emp-joined-date">{emp.joinedDate}</span>
+                  </td>
+                  <td>
+                    <span className={`status-badge ${emp.status.toLowerCase()}`}>
+                      <span className="status-dot" />
+                      <span>{emp.status}</span>
+                    </span>
+                  </td>
+                  <td className="text-right">
+                    <button className="actions-btn">
+                      <MoreVerticalIcon size={18} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
 
       <div className="employees-footer">
-        <span className="footer-pagination-text">Showing 3 of 4,500 employees</span>
-        <div className="pagination-controls">
-          <button className="pagination-btn">
-            <ChevronLeftIcon size={16} />
-          </button>
-          <button className="pagination-btn">
-            <ChevronRightIcon size={16} />
-          </button>
-        </div>
+        <span className="footer-pagination-text">Showing {items.length} client entries</span>
       </div>
     </div>
   );

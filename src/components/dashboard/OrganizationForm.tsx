@@ -8,47 +8,116 @@ import {
 } from '../../api/hook/useOrganizations';
 
 export const OrganizationForm: React.FC = () => {
-  const [formData, setFormData] = useState({
+  const emptyFormState = {
     name: '',
-    password: '',
-    legalName: '',
+    code: '',
     companyCode: '',
+    legalName: '',
     logoUrl: '',
-    companyType: 'PRIVATE' as 'PRIVATE' | 'PUBLIC' | 'LLP' | 'PARTNERSHIP',
-    industry: '',
-    businessCategory: '',
     description: '',
-    website: '',
-    email: '',
-    mobileNumber: '',
     landlineNumber: '',
+    businessCategory: '',
     foundedDate: '',
-    pan: '',
-    tan: '',
-    gst: '',
-    cin: '',
     msme: '',
     iec: '',
-    registrationNumber: '',
-    status: 'ACTIVE' as 'ACTIVE' | 'INACTIVE',
-    // Address fields
-    country: '',
-    state: '',
-    city: '',
     district: '',
     area: '',
-    street: '',
-    buildingName: '',
     floor: '',
     landmark: '',
-    pincode: '',
     latitude: '',
     longitude: '',
-  });
+    email: '',
+    password: '',
+    phone: '',
+    mobileNumber: '',
+    website: '',
+    industry: '',
+    companyType: 'PRIVATE' as 'PRIVATE' | 'PUBLIC' | 'LLP' | 'PARTNERSHIP',
+    gstNumber: '',
+    gst: '',
+    panNumber: '',
+    pan: '',
+    cinNumber: '',
+    cin: '',
+    tan: '',
+    registrationNumber: '',
+    addressLine1: '',
+    street: '',
+    addressLine2: '',
+    buildingName: '',
+    city: '',
+    state: '',
+    country: '',
+    postalCode: '',
+    pincode: '',
+    timezone: 'Asia/Kolkata',
+    currency: 'INR',
+    employeeLimit: '',
+    status: 'ACTIVE' as 'ACTIVE' | 'INACTIVE',
+  };
 
+  const sampleDefaultData = {
+    name: 'TechNova Solutions Pvt Ltd',
+    code: 'TNS003',
+    companyCode: 'TNS003',
+    legalName: 'TechNova Solutions Private Limited',
+    logoUrl: 'https://example.com/uploads/technova-logo.png',
+    description: 'A technology company providing cloud computing, enterprise software, digital transformation, AI, and business automation solutions.',
+    landlineNumber: '01123456789',
+    businessCategory: 'Information Technology',
+    foundedDate: '2021-06-20',
+    msme: 'UDYAM-DL-07-9876543',
+    iec: '0512346789',
+    district: 'New Delhi',
+    area: 'Connaught Place',
+    floor: '8th Floor',
+    landmark: 'Near Rajiv Chowk Metro Station',
+    latitude: '28.6328',
+    longitude: '77.2197',
+    email: 'info@technova.com',
+    password: '987654321',
+    phone: '9123456780',
+    mobileNumber: '9123456780',
+    website: 'https://technova.com',
+    industry: 'Software Development',
+    companyType: 'PRIVATE' as 'PRIVATE' | 'PUBLIC' | 'LLP' | 'PARTNERSHIP',
+    gstNumber: '07ABCDE5678K1Z2',
+    gst: '07ABCDE5678K1Z2',
+    panNumber: 'ABCDE5678K',
+    pan: 'ABCDE5678K',
+    cinNumber: 'U72900DL2021PTC654321',
+    cin: 'U72900DL2021PTC654321',
+    tan: '',
+    registrationNumber: 'REG2025003',
+    addressLine1: 'Tower B, Tech Park',
+    street: 'Tower B, Tech Park',
+    addressLine2: '8th Floor, Block B',
+    buildingName: '8th Floor, Block B',
+    city: 'New Delhi',
+    state: 'Delhi',
+    country: 'India',
+    postalCode: '110001',
+    pincode: '110001',
+    timezone: 'Asia/Kolkata',
+    currency: 'INR',
+    employeeLimit: '400',
+    status: 'ACTIVE' as 'ACTIVE' | 'INACTIVE',
+  };
+
+  const [formData, setFormData] = useState(sampleDefaultData);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activeFormTab, setActiveFormTab] = useState<'profile' | 'identifiers' | 'contact' | 'address'>('profile');
-  const [selectedOrgId, setSelectedOrgId] = useState<string>('');
+  const [selectedOrgId, setSelectedOrgId] = useState<string>('new');
+
+  const tabsList: Array<{ id: 'profile' | 'identifiers' | 'contact' | 'address'; label: string }> = [
+    { id: 'profile', label: '1. Company Profile' },
+    { id: 'identifiers', label: '2. Identifiers & Tax' },
+    { id: 'contact', label: '3. Contact & Legal' },
+    { id: 'address', label: '4. Headquarters Address' },
+  ];
+
+  const currentTabIndex = tabsList.findIndex(t => t.id === activeFormTab);
+  const isLastStep = currentTabIndex === tabsList.length - 1;
 
   // Fetch all organizations (up to 100)
   const { data, isLoading, isError, error } = useOrganizationsQuery(1, 100);
@@ -77,48 +146,15 @@ export const OrganizationForm: React.FC = () => {
   // Clear or prefill form when selected organization changes
   useEffect(() => {
     if (selectedOrgId === 'new') {
-      setFormData({
-        name: '',
-        password: '',
-        legalName: '',
-        companyCode: '',
-        logoUrl: '',
-        companyType: 'PRIVATE',
-        industry: '',
-        businessCategory: '',
-        description: '',
-        website: '',
-        email: '',
-        mobileNumber: '',
-        landlineNumber: '',
-        foundedDate: '',
-        pan: '',
-        tan: '',
-        gst: '',
-        cin: '',
-        msme: '',
-        iec: '',
-        registrationNumber: '',
-        status: 'ACTIVE',
-        country: '',
-        state: '',
-        city: '',
-        district: '',
-        area: '',
-        street: '',
-        buildingName: '',
-        floor: '',
-        landmark: '',
-        pincode: '',
-        latitude: '',
-        longitude: '',
-      });
+      setFormData(sampleDefaultData);
+      setActiveFormTab('profile');
     } else if (existingOrg) {
       setFormData({
         name: existingOrg.name || '',
+        code: existingOrg.code || '',
+        companyCode: existingOrg.code || '',
         password: (existingOrg as any).password || '',
         legalName: existingOrg.legalName || '',
-        companyCode: existingOrg.code || '',
         logoUrl: existingOrg.logoUrl || '',
         companyType: existingOrg.type || 'PRIVATE',
         industry: existingOrg.industry || '',
@@ -126,64 +162,119 @@ export const OrganizationForm: React.FC = () => {
         description: existingOrg.description || '',
         website: existingOrg.website || '',
         email: existingOrg.email || '',
+        phone: existingOrg.mobileNumber || '',
         mobileNumber: existingOrg.mobileNumber || '',
         landlineNumber: existingOrg.landlineNumber || '',
         foundedDate: existingOrg.foundedDate ? existingOrg.foundedDate.split('T')[0] : '',
+        panNumber: existingOrg.pan || '',
         pan: existingOrg.pan || '',
         tan: existingOrg.tan || '',
+        gstNumber: existingOrg.gst || '',
         gst: existingOrg.gst || '',
+        cinNumber: existingOrg.cin || '',
         cin: existingOrg.cin || '',
         msme: existingOrg.msme || '',
         iec: existingOrg.iec || '',
         registrationNumber: existingOrg.registrationNumber || '',
-        status: existingOrg.status || 'ACTIVE',
+        addressLine1: existingOrg.address?.street || '',
+        street: existingOrg.address?.street || '',
+        addressLine2: existingOrg.address?.buildingName || '',
+        buildingName: existingOrg.address?.buildingName || '',
         country: existingOrg.address?.country || '',
         state: existingOrg.address?.state || '',
         city: existingOrg.address?.city || '',
         district: existingOrg.address?.district || '',
         area: existingOrg.address?.area || '',
-        street: existingOrg.address?.street || '',
-        buildingName: existingOrg.address?.buildingName || '',
         floor: existingOrg.address?.floor || '',
         landmark: existingOrg.address?.landmark || '',
+        postalCode: existingOrg.address?.pincode || '',
         pincode: existingOrg.address?.pincode || '',
         latitude: existingOrg.address?.latitude ? String(existingOrg.address.latitude) : '',
         longitude: existingOrg.address?.longitude ? String(existingOrg.address.longitude) : '',
+        timezone: (existingOrg as any).timezone || 'Asia/Kolkata',
+        currency: (existingOrg as any).currency || 'INR',
+        employeeLimit: String((existingOrg as any).employeeLimit || 400),
+        status: existingOrg.status || 'ACTIVE',
       });
+      setActiveFormTab('profile');
     }
   }, [selectedOrgId, existingOrg?.id]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+      ...(name === 'code' ? { companyCode: value } : {}),
+      ...(name === 'companyCode' ? { code: value } : {}),
+      ...(name === 'phone' ? { mobileNumber: value } : {}),
+      ...(name === 'mobileNumber' ? { phone: value } : {}),
+      ...(name === 'panNumber' ? { pan: value } : {}),
+      ...(name === 'pan' ? { panNumber: value } : {}),
+      ...(name === 'gstNumber' ? { gst: value } : {}),
+      ...(name === 'gst' ? { gstNumber: value } : {}),
+      ...(name === 'cinNumber' ? { cin: value } : {}),
+      ...(name === 'cin' ? { cinNumber: value } : {}),
+      ...(name === 'addressLine1' ? { street: value } : {}),
+      ...(name === 'street' ? { addressLine1: value } : {}),
+      ...(name === 'addressLine2' ? { buildingName: value } : {}),
+      ...(name === 'buildingName' ? { addressLine2: value } : {}),
+      ...(name === 'postalCode' ? { pincode: value } : {}),
+      ...(name === 'pincode' ? { postalCode: value } : {}),
+    }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
+    // Guard clause: Only save/onboard when user is on the 4th/last step (Headquarters Address)
+    if (!isLastStep) {
+      return;
+    }
+
     // Map form inputs to backend payload schemas
-    const payload = {
+    const payload: any = {
       name: formData.name,
-      password: formData.password || undefined,
+      code: formData.code || formData.companyCode || undefined,
       legalName: formData.legalName || undefined,
-      code: formData.companyCode || undefined,
       logoUrl: formData.logoUrl || undefined,
       type: formData.companyType,
+      companyType: formData.companyType,
       industry: formData.industry || undefined,
       businessCategory: formData.businessCategory || undefined,
       description: formData.description || undefined,
       website: formData.website || undefined,
       email: formData.email || undefined,
-      mobileNumber: formData.mobileNumber || undefined,
+      password: formData.password || undefined,
+      phone: formData.phone || formData.mobileNumber || undefined,
+      mobileNumber: formData.phone || formData.mobileNumber || undefined,
       landlineNumber: formData.landlineNumber || undefined,
       foundedDate: formData.foundedDate ? new Date(formData.foundedDate).toISOString() : undefined,
-      pan: formData.pan || undefined,
+      pan: formData.panNumber || formData.pan || undefined,
+      panNumber: formData.panNumber || formData.pan || undefined,
       tan: formData.tan || undefined,
-      gst: formData.gst || undefined,
-      cin: formData.cin || undefined,
+      gst: formData.gstNumber || formData.gst || undefined,
+      gstNumber: formData.gstNumber || formData.gst || undefined,
+      cin: formData.cinNumber || formData.cin || undefined,
+      cinNumber: formData.cinNumber || formData.cin || undefined,
       msme: formData.msme || undefined,
       iec: formData.iec || undefined,
       registrationNumber: formData.registrationNumber || undefined,
+      addressLine1: formData.addressLine1 || formData.street || undefined,
+      addressLine2: formData.addressLine2 || formData.buildingName || undefined,
+      city: formData.city || undefined,
+      state: formData.state || undefined,
+      country: formData.country || undefined,
+      postalCode: formData.postalCode || formData.pincode || undefined,
+      district: formData.district || undefined,
+      area: formData.area || undefined,
+      floor: formData.floor || undefined,
+      landmark: formData.landmark || undefined,
+      latitude: formData.latitude || undefined,
+      longitude: formData.longitude || undefined,
+      timezone: formData.timezone || 'Asia/Kolkata',
+      currency: formData.currency || 'INR',
+      employeeLimit: formData.employeeLimit ? Number(formData.employeeLimit) : undefined,
       status: formData.status,
       address: {
         country: formData.country || undefined,
@@ -191,28 +282,33 @@ export const OrganizationForm: React.FC = () => {
         city: formData.city || undefined,
         district: formData.district || undefined,
         area: formData.area || undefined,
-        street: formData.street || undefined,
-        buildingName: formData.buildingName || undefined,
+        street: formData.addressLine1 || formData.street || undefined,
+        buildingName: formData.addressLine2 || formData.buildingName || undefined,
         floor: formData.floor || undefined,
         landmark: formData.landmark || undefined,
-        pincode: formData.pincode || undefined,
+        pincode: formData.postalCode || formData.pincode || undefined,
         latitude: formData.latitude || undefined,
         longitude: formData.longitude || undefined,
       },
     };
 
     const onSuccess = (response: any) => {
-      setToastMessage(selectedOrgId !== 'new' ? 'Organization updated successfully!' : 'Organization created successfully!');
-      setTimeout(() => setToastMessage(null), 4000);
-      if (selectedOrgId === 'new' && response?.id) {
-        setSelectedOrgId(response.id);
-      }
+      setToastMessage(
+        selectedOrgId !== 'new'
+          ? 'Organization updated successfully!'
+          : `Organization "${payload.name}" onboarded & saved successfully! It is now visible in the Company Directory.`
+      );
+      setTimeout(() => setToastMessage(null), 6000);
+
+      // Reset form to empty fields after save
+      setFormData(emptyFormState);
+      setActiveFormTab('profile');
     };
 
     const onError = (err: any) => {
-      const errorMsg = err.response?.data?.message || err.message || 'An error occurred';
+      const errorMsg = err.response?.data?.message || err.message || 'An error occurred during onboarding';
       setToastMessage(`Error: ${errorMsg}`);
-      setTimeout(() => setToastMessage(null), 5000);
+      setTimeout(() => setToastMessage(null), 6000);
     };
 
     if (selectedOrgId !== 'new' && existingOrg) {
@@ -235,7 +331,6 @@ export const OrganizationForm: React.FC = () => {
       onSuccess: () => {
         setToastMessage('Organization deleted successfully!');
         setTimeout(() => setToastMessage(null), 4000);
-        // Find next org to select or switch to new
         const remainingOrgs = organizations.filter(o => o.id !== existingOrg.id);
         if (remainingOrgs.length > 0) {
           setSelectedOrgId(remainingOrgs[0].id);
@@ -328,7 +423,7 @@ export const OrganizationForm: React.FC = () => {
           </div>
           <div className="org-header-titles">
             <h2 className="org-title">{formData.name || 'Setup New Organization'}</h2>
-            <p className="org-subtitle">Manage and update your primary enterprise organization profiles.</p>
+            <p className="org-subtitle">Manage and onboard primary enterprise organization profiles.</p>
           </div>
         </div>
 
@@ -377,12 +472,6 @@ export const OrganizationForm: React.FC = () => {
                 alignItems: 'center',
                 gap: '6px'
               }}
-              onMouseOver={(e) => {
-                e.currentTarget.style.backgroundColor = '#fee2e2';
-              }}
-              onMouseOut={(e) => {
-                e.currentTarget.style.backgroundColor = '#fef2f2';
-              }}
             >
               {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
             </button>
@@ -390,91 +479,58 @@ export const OrganizationForm: React.FC = () => {
         </div>
       </div>
 
-      {/* Tabs navigation for neat organization of 20+ fields */}
+      {/* 4 Step Tabs navigation */}
       <div className="org-form-tabs" style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-color)', marginBottom: '20px' }}>
-        <button
-          type="button"
-          onClick={() => setActiveFormTab('profile')}
-          className={`tab-btn ${activeFormTab === 'profile' ? 'active' : ''}`}
-          style={{
-            padding: '12px 16px',
-            border: 'none',
-            background: 'none',
-            borderBottom: activeFormTab === 'profile' ? '2px solid var(--color-primary)' : '2px solid transparent',
-            color: activeFormTab === 'profile' ? 'var(--color-primary)' : 'var(--text-secondary)',
-            fontWeight: 600,
-            cursor: 'pointer'
-          }}
-        >
-          Company Profile
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveFormTab('identifiers')}
-          className={`tab-btn ${activeFormTab === 'identifiers' ? 'active' : ''}`}
-          style={{
-            padding: '12px 16px',
-            border: 'none',
-            background: 'none',
-            borderBottom: activeFormTab === 'identifiers' ? '2px solid var(--color-primary)' : '2px solid transparent',
-            color: activeFormTab === 'identifiers' ? 'var(--color-primary)' : 'var(--text-secondary)',
-            fontWeight: 600,
-            cursor: 'pointer'
-          }}
-        >
-          Identifiers & Tax
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveFormTab('contact')}
-          className={`tab-btn ${activeFormTab === 'contact' ? 'active' : ''}`}
-          style={{
-            padding: '12px 16px',
-            border: 'none',
-            background: 'none',
-            borderBottom: activeFormTab === 'contact' ? '2px solid var(--color-primary)' : '2px solid transparent',
-            color: activeFormTab === 'contact' ? 'var(--color-primary)' : 'var(--text-secondary)',
-            fontWeight: 600,
-            cursor: 'pointer'
-          }}
-        >
-          Contact & Legal
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveFormTab('address')}
-          className={`tab-btn ${activeFormTab === 'address' ? 'active' : ''}`}
-          style={{
-            padding: '12px 16px',
-            border: 'none',
-            background: 'none',
-            borderBottom: activeFormTab === 'address' ? '2px solid var(--color-primary)' : '2px solid transparent',
-            color: activeFormTab === 'address' ? 'var(--color-primary)' : 'var(--text-secondary)',
-            fontWeight: 600,
-            cursor: 'pointer'
-          }}
-        >
-          Headquarters Address
-        </button>
+        {tabsList.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setActiveFormTab(tab.id)}
+            className={`tab-btn ${activeFormTab === tab.id ? 'active' : ''}`}
+            style={{
+              padding: '12px 16px',
+              border: 'none',
+              background: 'none',
+              borderBottom: activeFormTab === tab.id ? '2px solid var(--color-primary)' : '2px solid transparent',
+              color: activeFormTab === tab.id ? 'var(--color-primary)' : 'var(--text-secondary)',
+              fontWeight: 600,
+              cursor: 'pointer'
+            }}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       <form onSubmit={handleSubmit} className="org-form-body">
         
-        {/* Tab 1: Company Profile */}
+        {/* Step 1: Company Profile */}
         {activeFormTab === 'profile' && (
           <>
             <div className="form-section-title">General Information</div>
             <div className="form-grid">
               <div className="form-group">
-                <label htmlFor="name">Company Name</label>
+                <label htmlFor="name">Company Name *</label>
                 <input
                   type="text"
                   id="name"
                   name="name"
                   value={formData.name}
                   onChange={handleInputChange}
-                  placeholder="e.g. HRMS Core Ltd"
+                  placeholder="e.g. TechNova Solutions Pvt Ltd"
                   required
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="code">Company Code</label>
+                <input
+                  type="text"
+                  id="code"
+                  name="code"
+                  value={formData.code || formData.companyCode}
+                  onChange={handleInputChange}
+                  placeholder="e.g. TNS003"
                 />
               </div>
 
@@ -486,19 +542,7 @@ export const OrganizationForm: React.FC = () => {
                   name="legalName"
                   value={formData.legalName}
                   onChange={handleInputChange}
-                  placeholder="e.g. HRMS Core Private Limited"
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="companyCode">Company Code</label>
-                <input
-                  type="text"
-                  id="companyCode"
-                  name="companyCode"
-                  value={formData.companyCode}
-                  onChange={handleInputChange}
-                  placeholder="e.g. HCL"
+                  placeholder="e.g. TechNova Solutions Private Limited"
                 />
               </div>
 
@@ -518,14 +562,15 @@ export const OrganizationForm: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="industry">Industry Sector</label>
+                <label htmlFor="industry">Industry Sector *</label>
                 <input
                   type="text"
                   id="industry"
                   name="industry"
                   value={formData.industry}
                   onChange={handleInputChange}
-                  placeholder="e.g. Technology & Software"
+                  placeholder="e.g. Software Development"
+                  required
                 />
               </div>
 
@@ -537,7 +582,7 @@ export const OrganizationForm: React.FC = () => {
                   name="businessCategory"
                   value={formData.businessCategory}
                   onChange={handleInputChange}
-                  placeholder="e.g. B2B SaaS"
+                  placeholder="e.g. Information Technology"
                 />
               </div>
 
@@ -549,24 +594,34 @@ export const OrganizationForm: React.FC = () => {
                   value={formData.status}
                   onChange={handleInputChange}
                 >
-                  <option value="ACTIVE">Active</option>
-                  <option value="INACTIVE">Inactive</option>
+                  <option value="ACTIVE">ACTIVE</option>
+                  <option value="INACTIVE">INACTIVE</option>
                 </select>
               </div>
 
               <div className="form-group">
-                <label htmlFor="password">
-                  Admin Password {selectedOrgId === 'new' && <span style={{ color: '#ef4444' }}>*</span>}
-                </label>
-                <input
-                  type="password"
-                  id="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleInputChange}
-                  placeholder={selectedOrgId === 'new' ? "Set password (min 6 chars)" : "Enter to update password"}
-                  required={selectedOrgId === 'new'}
-                />
+                <label htmlFor="logoUrl">Logo URL / Upload File</label>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <input
+                    type="text"
+                    id="logoUrl"
+                    name="logoUrl"
+                    value={formData.logoUrl}
+                    onChange={handleInputChange}
+                    onClick={() => document.getElementById('logo-file-input')?.click()}
+                    placeholder="Click here to select file or paste logo URL..."
+                    title="Click to open file picker and upload image"
+                    style={{ flex: 1, cursor: 'pointer' }}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => document.getElementById('logo-file-input')?.click()}
+                    style={{ whiteSpace: 'nowrap', padding: '8px 14px', fontSize: '13px' }}
+                  >
+                    📁 Choose File
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -579,63 +634,63 @@ export const OrganizationForm: React.FC = () => {
                   rows={4}
                   value={formData.description}
                   onChange={handleInputChange}
-                  placeholder="Describe your organization's vision and core operations..."
+                  placeholder="Describe your organization's vision and core software operations..."
                 />
               </div>
             </div>
           </>
         )}
 
-        {/* Tab 2: Identifiers & Tax Details */}
+        {/* Step 2: Identifiers & Tax Details */}
         {activeFormTab === 'identifiers' && (
           <>
             <div className="form-section-title">Government & Tax Identifiers</div>
             <div className="form-grid">
               <div className="form-group">
-                <label htmlFor="pan">PAN Number</label>
+                <label htmlFor="gstNumber">GST Number</label>
                 <input
                   type="text"
-                  id="pan"
-                  name="pan"
-                  value={formData.pan}
+                  id="gstNumber"
+                  name="gstNumber"
+                  value={formData.gstNumber || formData.gst}
                   onChange={handleInputChange}
-                  placeholder="10-digit Alphanumeric"
+                  placeholder="e.g. 07ABCDE5678K1Z2"
                 />
               </div>
 
               <div className="form-group">
-                <label htmlFor="tan">TAN Number</label>
+                <label htmlFor="panNumber">PAN Number</label>
                 <input
                   type="text"
-                  id="tan"
-                  name="tan"
-                  value={formData.tan}
+                  id="panNumber"
+                  name="panNumber"
+                  value={formData.panNumber || formData.pan}
                   onChange={handleInputChange}
-                  placeholder="10-digit Alphanumeric"
+                  placeholder="e.g. ABCDE5678K"
                 />
               </div>
 
               <div className="form-group">
-                <label htmlFor="gst">GST Number</label>
+                <label htmlFor="cinNumber">CIN Number</label>
                 <input
                   type="text"
-                  id="gst"
-                  name="gst"
-                  value={formData.gst}
+                  id="cinNumber"
+                  name="cinNumber"
+                  value={formData.cinNumber || formData.cin}
                   onChange={handleInputChange}
-                  placeholder="15-digit GSTIN"
+                  placeholder="e.g. U72900DL2021PTC654321"
                 />
               </div>
 
               <div className="form-group">
-                <label htmlFor="cin">CIN Number</label>
+                <label htmlFor="registrationNumber">Registration Number</label>
                 <input
                   type="text"
-                  id="cin"
-                  name="cin"
-                  value={formData.cin}
+                  id="registrationNumber"
+                  name="registrationNumber"
+                  value={formData.registrationNumber}
                   onChange={handleInputChange}
-                  placeholder="21-digit Corporate ID"
+                  placeholder="e.g. REG2025003"
                 />
               </div>
 
@@ -647,7 +702,7 @@ export const OrganizationForm: React.FC = () => {
                   name="msme"
                   value={formData.msme}
                   onChange={handleInputChange}
-                  placeholder="UDYAM-XX-00-0000000"
+                  placeholder="e.g. UDYAM-DL-07-9876543"
                 />
               </div>
 
@@ -659,52 +714,57 @@ export const OrganizationForm: React.FC = () => {
                   name="iec"
                   value={formData.iec}
                   onChange={handleInputChange}
-                  placeholder="10-digit IEC"
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="registrationNumber">Company Registration Number</label>
-                <input
-                  type="text"
-                  id="registrationNumber"
-                  name="registrationNumber"
-                  value={formData.registrationNumber}
-                  onChange={handleInputChange}
-                  placeholder="Official Registration Certificate Number"
+                  placeholder="e.g. 0512346789"
                 />
               </div>
             </div>
           </>
         )}
 
-        {/* Tab 3: Contact Details */}
+        {/* Step 3: Contact & Legal Credentials */}
         {activeFormTab === 'contact' && (
           <>
-            <div className="form-section-title">Communication & Foundation</div>
+            <div className="form-section-title">Communication & Login Credentials</div>
             <div className="form-grid">
               <div className="form-group">
-                <label htmlFor="email">Official Email Address</label>
+                <label htmlFor="email">
+                  Official Admin Email * <span style={{ fontSize: '11px', color: '#64748b' }}>(Used for login)</span>
+                </label>
                 <input
                   type="email"
                   id="email"
                   name="email"
                   value={formData.email}
                   onChange={handleInputChange}
-                  placeholder="e.g. corporate@company.com"
+                  placeholder="e.g. info@technova.com"
                   required
                 />
               </div>
 
               <div className="form-group">
-                <label htmlFor="mobileNumber">Mobile Number</label>
+                <label htmlFor="password">
+                  Admin Login Password {selectedOrgId === 'new' && <span style={{ color: '#ef4444' }}>*</span>} <span style={{ fontSize: '11px', color: '#64748b' }}>(Used for login)</span>
+                </label>
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleInputChange}
+                  placeholder={selectedOrgId === 'new' ? "Set login password" : "Enter to change password"}
+                  required={selectedOrgId === 'new'}
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="phone">Mobile Phone</label>
                 <input
                   type="tel"
-                  id="mobileNumber"
-                  name="mobileNumber"
-                  value={formData.mobileNumber}
+                  id="phone"
+                  name="phone"
+                  value={formData.phone || formData.mobileNumber}
                   onChange={handleInputChange}
-                  placeholder="e.g. +91 9876543210"
+                  placeholder="e.g. 9123456780"
                 />
               </div>
 
@@ -716,7 +776,7 @@ export const OrganizationForm: React.FC = () => {
                   name="landlineNumber"
                   value={formData.landlineNumber}
                   onChange={handleInputChange}
-                  placeholder="e.g. 022 12345678"
+                  placeholder="e.g. 01123456789"
                 />
               </div>
 
@@ -728,7 +788,7 @@ export const OrganizationForm: React.FC = () => {
                   name="website"
                   value={formData.website}
                   onChange={handleInputChange}
-                  placeholder="https://company.com"
+                  placeholder="https://technova.com"
                 />
               </div>
 
@@ -746,21 +806,32 @@ export const OrganizationForm: React.FC = () => {
           </>
         )}
 
-        {/* Tab 4: Headquarters Address & Geolocation */}
+        {/* Step 4: Headquarters Address & Geolocation */}
         {activeFormTab === 'address' && (
           <>
-            <div className="form-section-title">Primary Address Info</div>
+            <div className="form-section-title">Primary Address Info & Geolocation</div>
             <div className="form-grid">
               <div className="form-group">
-                <label htmlFor="buildingName">Building Name</label>
+                <label htmlFor="addressLine1">Address Line 1</label>
                 <input
                   type="text"
-                  id="buildingName"
-                  name="buildingName"
-                  value={formData.buildingName}
+                  id="addressLine1"
+                  name="addressLine1"
+                  value={formData.addressLine1 || formData.street}
                   onChange={handleInputChange}
-                  placeholder="e.g. Tech Park, Phase II"
-                  required
+                  placeholder="e.g. Tower B, Tech Park"
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="addressLine2">Address Line 2</label>
+                <input
+                  type="text"
+                  id="addressLine2"
+                  name="addressLine2"
+                  value={formData.addressLine2 || formData.buildingName}
+                  onChange={handleInputChange}
+                  placeholder="e.g. 8th Floor, Block B"
                 />
               </div>
 
@@ -772,33 +843,7 @@ export const OrganizationForm: React.FC = () => {
                   name="floor"
                   value={formData.floor}
                   onChange={handleInputChange}
-                  placeholder="e.g. 4th Floor, Suite 402"
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="street">Street Address</label>
-                <input
-                  type="text"
-                  id="street"
-                  name="street"
-                  value={formData.street}
-                  onChange={handleInputChange}
-                  placeholder="e.g. MG Road / Main Street"
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="area">Area / Locality</label>
-                <input
-                  type="text"
-                  id="area"
-                  name="area"
-                  value={formData.area}
-                  onChange={handleInputChange}
-                  placeholder="e.g. Sector 5"
-                  required
+                  placeholder="e.g. 8th Floor"
                 />
               </div>
 
@@ -810,20 +855,19 @@ export const OrganizationForm: React.FC = () => {
                   name="landmark"
                   value={formData.landmark}
                   onChange={handleInputChange}
-                  placeholder="e.g. Near Metro Station"
+                  placeholder="e.g. Near Rajiv Chowk Metro Station"
                 />
               </div>
 
               <div className="form-group">
-                <label htmlFor="city">City</label>
+                <label htmlFor="area">Area / Locality</label>
                 <input
                   type="text"
-                  id="city"
-                  name="city"
-                  value={formData.city}
+                  id="area"
+                  name="area"
+                  value={formData.area}
                   onChange={handleInputChange}
-                  placeholder="e.g. Mumbai"
-                  required
+                  placeholder="e.g. Connaught Place"
                 />
               </div>
 
@@ -835,8 +879,19 @@ export const OrganizationForm: React.FC = () => {
                   name="district"
                   value={formData.district}
                   onChange={handleInputChange}
-                  placeholder="e.g. Thane"
-                  required
+                  placeholder="e.g. New Delhi"
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="city">City</label>
+                <input
+                  type="text"
+                  id="city"
+                  name="city"
+                  value={formData.city}
+                  onChange={handleInputChange}
+                  placeholder="e.g. New Delhi"
                 />
               </div>
 
@@ -848,8 +903,7 @@ export const OrganizationForm: React.FC = () => {
                   name="state"
                   value={formData.state}
                   onChange={handleInputChange}
-                  placeholder="e.g. Maharashtra"
-                  required
+                  placeholder="e.g. Delhi"
                 />
               </div>
 
@@ -862,20 +916,18 @@ export const OrganizationForm: React.FC = () => {
                   value={formData.country}
                   onChange={handleInputChange}
                   placeholder="e.g. India"
-                  required
                 />
               </div>
 
               <div className="form-group">
-                <label htmlFor="pincode">Pincode / ZIP</label>
+                <label htmlFor="postalCode">Postal Code / PIN</label>
                 <input
                   type="text"
-                  id="pincode"
-                  name="pincode"
-                  value={formData.pincode}
+                  id="postalCode"
+                  name="postalCode"
+                  value={formData.postalCode || formData.pincode}
                   onChange={handleInputChange}
-                  placeholder="6-digit PIN / ZIP code"
-                  required
+                  placeholder="e.g. 110001"
                 />
               </div>
 
@@ -887,7 +939,7 @@ export const OrganizationForm: React.FC = () => {
                   name="latitude"
                   value={formData.latitude}
                   onChange={handleInputChange}
-                  placeholder="e.g. 19.0760"
+                  placeholder="e.g. 28.6328"
                 />
               </div>
 
@@ -899,28 +951,54 @@ export const OrganizationForm: React.FC = () => {
                   name="longitude"
                   value={formData.longitude}
                   onChange={handleInputChange}
-                  placeholder="e.g. 72.8777"
+                  placeholder="e.g. 77.2197"
                 />
               </div>
             </div>
           </>
         )}
 
-        <div className="org-form-actions">
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => {
-              if (confirm('Are you sure you want to discard unsaved changes?')) {
-                window.location.reload();
-              }
-            }}
-          >
-            Cancel
-          </button>
-          <button type="submit" className="btn btn-primary" disabled={isSaving}>
-            {isSaving ? 'Saving Changes...' : 'Save Changes'}
-          </button>
+        {/* Form Action Controls with Previous, Next, Clear & Save buttons */}
+        <div className="org-form-actions" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '24px' }}>
+          <div>
+            {currentTabIndex > 0 && (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setActiveFormTab(tabsList[currentTabIndex - 1].id)}
+              >
+                &larr; Previous
+              </button>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', gap: '12px' }}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setFormData(emptyFormState)}
+            >
+              Clear Fields
+            </button>
+
+            {!isLastStep ? (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setActiveFormTab(tabsList[currentTabIndex + 1].id);
+                }}
+              >
+                Next &rarr;
+              </button>
+            ) : (
+              <button type="submit" className="btn btn-primary" disabled={isSaving}>
+                {isSaving ? 'Onboarding & Saving...' : 'Save & Onboard Organization'}
+              </button>
+            )}
+          </div>
         </div>
       </form>
     </div>

@@ -1,35 +1,9 @@
-// import axios from 'axios';
-
-// const apiClient = axios.create({
-//   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1',
-//   headers: {
-//     'Content-Type': 'application/json',
-//   },
-// });
-
-// // Automatically attach JWT token from localStorage to headers
-// apiClient.interceptors.request.use(
-//   (config) => {
-//     const token = localStorage.getItem('hrms_token');
-//     if (token && config.headers) {
-//       config.headers.Authorization = `Bearer ${token}`;
-//     }
-//     return config;
-//   },
-//   (error) => {
-//     return Promise.reject(error);
-//   }
-// );
-
-// export default apiClient;
-
-
 import axios from "axios";
 
 
 // export const Production_URL = "https://attendance.symbosys.com/api/v1";
-export const BASE_URL = "http://192.168.1.7:5000/api/v1";
-export const IMAGE_BASE_URL = "http://192.168.1.7:5000"; //
+export const BASE_URL = "http://192.168.1.6:5000/api/v1";
+export const IMAGE_BASE_URL = "http://192.168.1.3:5000"; //
 //  Assuming images are served from root or specific uploads folder
 //192.168.1.9, localhost
   

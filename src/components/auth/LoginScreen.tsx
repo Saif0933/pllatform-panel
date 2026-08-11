@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { usePlatformLoginMutation } from '../../api/hook/useAuth';
+import { useLoginAdminMutation } from '../../api/hook/useAdminAuth';
 
 interface LoginScreenProps {
   onLoginSuccess: () => void;
@@ -11,7 +11,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [alert, setAlert] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  const loginMutation = usePlatformLoginMutation();
+  const loginMutation = useLoginAdminMutation();
+
+  const isLoading = loginMutation.isPending;
 
   const showAlert = (type: 'success' | 'error', message: string) => {
     setAlert({ type, message });
@@ -37,7 +39,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
           }, 500);
         },
         onError: (err: any) => {
-          const errorMsg = err.response?.data?.message || err.message || 'Login failed. Please verify credentials.';
+          const errorMsg =
+            err.response?.data?.message || err.message || 'Login failed. Please verify credentials.';
           showAlert('error', errorMsg);
         },
       }
@@ -153,9 +156,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess }) => {
               type="submit"
               className="btn-login-submit"
               style={{ marginTop: '24px' }}
-              disabled={loginMutation.isPending}
+              disabled={isLoading}
             >
-              {loginMutation.isPending ? 'Authenticating...' : 'Sign In to Platform'}
+              {isLoading ? 'Authenticating...' : 'Sign In to Platform'}
             </button>
           </form>
         </div>

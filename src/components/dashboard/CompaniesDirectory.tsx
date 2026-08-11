@@ -1,31 +1,51 @@
 import React, { useState } from 'react';
-import {
-  SearchIcon,
-  LightningIcon,
-  ShieldIcon,
-  AtomIcon,
-  BriefcaseIcon,
-  PayrollIcon,
-  LeafIcon,
-  PlusIcon,
-  MoreVerticalIcon,
-  BuildingIcon
-} from '../common/Icons';
-import {
-  useCompaniesQuery,
-  useCreateCompanyMutation,
-  useDeleteCompanyMutation
+import type {
+    CompanyClient,
+    CreateCompanyInput,
+    UpdateCompanyInput
 } from '../../api/hook/useCompaniesDirectory';
-import type { CompanyClient, CreateCompanyInput } from '../../api/hook/useCompaniesDirectory';
+import {
+    useCompaniesQuery,
+    useCreateCompanyMutation,
+    useDeleteCompanyMutation,
+    useUpdateCompanyMutation
+} from '../../api/hook/useCompaniesDirectory';
+import {
+    AtomIcon,
+    BriefcaseIcon,
+    BuildingIcon,
+    LeafIcon,
+    LightningIcon,
+    MoreVerticalIcon,
+    PayrollIcon,
+    PlusIcon,
+    SearchIcon,
+    ShieldIcon
+} from '../common/Icons';
 
 export const CompaniesDirectory: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('All');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingCompany, setEditingCompany] = useState<CompanyClient | null>(null);
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
+  const [alert, setAlert] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  // Form State
+  // Add Form State
   const [formData, setFormData] = useState<CreateCompanyInput>({
+    name: '',
+    industry: '',
+    employeeCount: 0,
+    licenseTier: 'Starter',
+    status: 'Active',
+    contactEmail: '',
+    adminName: '',
+    adminEmail: '',
+    adminPassword: ''
+  });
+
+  // Edit Form State
+  const [editFormData, setEditFormData] = useState<UpdateCompanyInput>({
     name: '',
     industry: '',
     employeeCount: 0,
@@ -41,23 +61,62 @@ export const CompaniesDirectory: React.FC = () => {
 
   const { data: companies = [], isLoading, isError, error } = useCompaniesQuery(queryParams);
   const createMutation = useCreateCompanyMutation();
+  const updateMutation = useUpdateCompanyMutation();
   const deleteMutation = useDeleteCompanyMutation();
+
+  const showAlert = (type: 'success' | 'error', message: string) => {
+    setAlert({ type, message });
+    setTimeout(() => {
+      setAlert(null);
+    }, 4000);
+  };
 
   const handleCreateCompany = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       await createMutation.mutateAsync(formData);
       setIsAddModalOpen(false);
+      showAlert('success', 'Client company created successfully!');
       setFormData({
         name: '',
         industry: '',
         employeeCount: 0,
         licenseTier: 'Starter',
         status: 'Active',
-        contactEmail: ''
+        contactEmail: '',
+        adminName: '',
+        adminEmail: '',
+        adminPassword: ''
       });
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to create client company:', err);
+      showAlert('error', err.response?.data?.message || err.message || 'Failed to create client company');
+    }
+  };
+
+  const handleOpenEditModal = (company: CompanyClient) => {
+    setEditingCompany(company);
+    setEditFormData({
+      name: company.name,
+      industry: company.industry,
+      employeeCount: company.employeeCount,
+      licenseTier: company.licenseTier,
+      status: company.status,
+      contactEmail: company.contactEmail
+    });
+    setActiveMenuId(null);
+  };
+
+  const handleUpdateCompany = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingCompany) return;
+    try {
+      await updateMutation.mutateAsync({ id: editingCompany.id, data: editFormData });
+      setEditingCompany(null);
+      showAlert('success', 'Client company updated successfully!');
+    } catch (err: any) {
+      console.error('Failed to update company:', err);
+      showAlert('error', err.response?.data?.message || err.message || 'Failed to update company');
     }
   };
 
@@ -66,8 +125,10 @@ export const CompaniesDirectory: React.FC = () => {
       try {
         await deleteMutation.mutateAsync(id);
         setActiveMenuId(null);
-      } catch (err) {
+        showAlert('success', 'Company deleted successfully!');
+      } catch (err: any) {
         console.error('Failed to delete company:', err);
+        showAlert('error', err.response?.data?.message || err.message || 'Failed to delete company');
       }
     }
   };
@@ -95,6 +156,22 @@ export const CompaniesDirectory: React.FC = () => {
 
   return (
     <div className="directory-container">
+      {alert && (
+        <div
+          style={{
+            padding: '12px 16px',
+            borderRadius: '8px',
+            marginBottom: '16px',
+            backgroundColor: alert.type === 'success' ? '#dcfce7' : '#fee2e2',
+            color: alert.type === 'success' ? '#15803d' : '#b91c1c',
+            fontWeight: 500,
+            fontSize: '14px'
+          }}
+        >
+          {alert.message}
+        </div>
+      )}
+
       <div className="directory-header">
         <div className="directory-titles">
           <h1 className="directory-title">Platform Client Companies</h1>
@@ -183,9 +260,24 @@ export const CompaniesDirectory: React.FC = () => {
                         borderRadius: '6px',
                         padding: '6px 0',
                         zIndex: 10,
-                        minWidth: '120px'
+                        minWidth: '130px'
                       }}
                     >
+                      <button
+                        style={{
+                          width: '100%',
+                          textAlign: 'left',
+                          padding: '8px 12px',
+                          border: 'none',
+                          background: 'none',
+                          color: '#374151',
+                          cursor: 'pointer',
+                          fontSize: '13px'
+                        }}
+                        onClick={() => handleOpenEditModal(company)}
+                      >
+                        Edit Company
+                      </button>
                       <button
                         style={{
                           width: '100%',
@@ -247,7 +339,12 @@ export const CompaniesDirectory: React.FC = () => {
                   <span className="status-dot" />
                   <span>{(company.status || 'Active').toUpperCase()}</span>
                 </span>
-                <button className="client-action-btn">Configure</button>
+                <button
+                  className="client-action-btn"
+                  onClick={() => handleOpenEditModal(company)}
+                >
+                  Configure
+                </button>
               </div>
             </div>
           ))}
@@ -331,6 +428,56 @@ export const CompaniesDirectory: React.FC = () => {
                 />
               </div>
 
+              <div style={{ marginTop: '16px', marginBottom: '8px', borderTop: '1px solid #e5e7eb', paddingTop: '12px' }}>
+                <span style={{ fontSize: '13px', fontWeight: 600, color: '#374151' }}>Super Admin Setup</span>
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>
+                  Admin Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  className="search-input"
+                  style={{ width: '100%' }}
+                  placeholder="e.g. John Doe"
+                  value={formData.adminName || ''}
+                  onChange={(e) => setFormData({ ...formData, adminName: e.target.value })}
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: '12px', marginBottom: '12px' }}>
+                <div style={{ flex: 1 }}>
+                  <label style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>
+                    Admin Email *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    className="search-input"
+                    style={{ width: '100%' }}
+                    placeholder="admin@company.com"
+                    value={formData.adminEmail || ''}
+                    onChange={(e) => setFormData({ ...formData, adminEmail: e.target.value })}
+                  />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <label style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>
+                    Admin Password *
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    className="search-input"
+                    style={{ width: '100%' }}
+                    placeholder="••••••••"
+                    value={formData.adminPassword || ''}
+                    onChange={(e) => setFormData({ ...formData, adminPassword: e.target.value })}
+                  />
+                </div>
+              </div>
+
               <div style={{ display: 'flex', gap: '12px', marginBottom: '12px' }}>
                 <div style={{ flex: 1 }}>
                   <label style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>
@@ -388,7 +535,154 @@ export const CompaniesDirectory: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Configure / Edit Client Company Modal */}
+      {editingCompany && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 100
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '8px',
+              width: '100%',
+              maxWidth: '480px',
+              padding: '24px',
+              boxShadow: '0 10px 25px rgba(0,0,0,0.2)'
+            }}
+          >
+            <h2 style={{ fontSize: '18px', fontWeight: 600, marginBottom: '16px' }}>
+              Configure Client Company: {editingCompany.name}
+            </h2>
+            <form onSubmit={handleUpdateCompany}>
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>
+                  Company Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  className="search-input"
+                  style={{ width: '100%' }}
+                  value={editFormData.name || ''}
+                  onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
+                />
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>
+                  Industry / Sector *
+                </label>
+                <input
+                  type="text"
+                  required
+                  className="search-input"
+                  style={{ width: '100%' }}
+                  value={editFormData.industry || ''}
+                  onChange={(e) => setEditFormData({ ...editFormData, industry: e.target.value })}
+                />
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>
+                  Contact Email *
+                </label>
+                <input
+                  type="email"
+                  required
+                  className="search-input"
+                  style={{ width: '100%' }}
+                  value={editFormData.contactEmail || ''}
+                  onChange={(e) => setEditFormData({ ...editFormData, contactEmail: e.target.value })}
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: '12px', marginBottom: '12px' }}>
+                <div style={{ flex: 1 }}>
+                  <label style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>
+                    Active Users
+                  </label>
+                  <input
+                    type="number"
+                    className="search-input"
+                    style={{ width: '100%' }}
+                    value={editFormData.employeeCount ?? 0}
+                    onChange={(e) =>
+                      setEditFormData({ ...editFormData, employeeCount: parseInt(e.target.value) || 0 })
+                    }
+                  />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <label style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>
+                    License Tier
+                  </label>
+                  <select
+                    className="status-select"
+                    style={{ width: '100%' }}
+                    value={editFormData.licenseTier || 'Starter'}
+                    onChange={(e) =>
+                      setEditFormData({
+                        ...editFormData,
+                        licenseTier: e.target.value as UpdateCompanyInput['licenseTier']
+                      })
+                    }
+                  >
+                    <option value="Starter">Starter</option>
+                    <option value="Pro">Pro</option>
+                    <option value="Enterprise">Enterprise</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', fontSize: '12px', marginBottom: '4px' }}>
+                  Account Status
+                </label>
+                <select
+                  className="status-select"
+                  style={{ width: '100%' }}
+                  value={editFormData.status || 'Active'}
+                  onChange={(e) =>
+                    setEditFormData({
+                      ...editFormData,
+                      status: e.target.value as UpdateCompanyInput['status']
+                    })
+                  }
+                >
+                  <option value="Active">Active</option>
+                  <option value="Onboarding">Onboarding</option>
+                  <option value="Suspended">Suspended</option>
+                </select>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '20px' }}>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setEditingCompany(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={updateMutation.isPending}
+                >
+                  {updateMutation.isPending ? 'Updating...' : 'Save Configuration'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
-
