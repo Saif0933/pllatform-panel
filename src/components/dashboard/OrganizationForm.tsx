@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { BuildingIcon } from '../common/Icons';
+import React, { useEffect, useState } from 'react';
 import {
-  useOrganizationsQuery,
   useCreateOrganizationMutation,
-  useUpdateOrganizationMutation,
   useDeleteOrganizationMutation,
+  useOrganizationsQuery,
+  useUpdateOrganizationMutation,
 } from '../../api/hook/useOrganizations';
+import { BuildingIcon } from '../common/Icons';
 
 export const OrganizationForm: React.FC = () => {
   const emptyFormState = {
@@ -600,28 +600,15 @@ export const OrganizationForm: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="logoUrl">Logo URL / Upload File</label>
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                  <input
-                    type="text"
-                    id="logoUrl"
-                    name="logoUrl"
-                    value={formData.logoUrl}
-                    onChange={handleInputChange}
-                    onClick={() => document.getElementById('logo-file-input')?.click()}
-                    placeholder="Click here to select file or paste logo URL..."
-                    title="Click to open file picker and upload image"
-                    style={{ flex: 1, cursor: 'pointer' }}
-                  />
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => document.getElementById('logo-file-input')?.click()}
-                    style={{ whiteSpace: 'nowrap', padding: '8px 14px', fontSize: '13px' }}
-                  >
-                    📁 Choose File
-                  </button>
-                </div>
+                <label htmlFor="logoUrl">Logo URL</label>
+                <input
+                  type="text"
+                  id="logoUrl"
+                  name="logoUrl"
+                  value={formData.logoUrl}
+                  onChange={handleInputChange}
+                  placeholder="https://example.com/uploads/technova-logo.png"
+                />
               </div>
             </div>
 
