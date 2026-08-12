@@ -86,7 +86,7 @@ export const useCompanyQuery = (id: string | undefined) => {
 
 /**
  * Create a new client company
- * Route: POST /api/v1/platform/companies
+ * 
  */
 export const useCreateCompanyMutation = () => {
   const queryClient = useQueryClient();
